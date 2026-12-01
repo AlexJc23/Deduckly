@@ -21,7 +21,7 @@ export function adaptiveLayout(width: number, height: number, insets: LayoutInse
 // A short, wide window uses bottom tabs so all four destinations stay reachable.
 export function tabBarPosition(layout: ReturnType<typeof adaptiveLayout>, fontScale = 1) {
   const sidebarRow = sidebarTabItemHeight(fontScale);
-  return layout.availableWidth >= SIDEBAR_MIN_WIDTH && layout.availableHeight >= Math.max(COMPACT_HEIGHT, 50 + 4 * (sidebarRow + 10) + 16)
+  return fontScale <= 1.2 && layout.availableWidth >= SIDEBAR_MIN_WIDTH && layout.availableHeight >= Math.max(COMPACT_HEIGHT, 50 + 4 * (sidebarRow + 10) + 16)
     ? 'left' as const : 'bottom' as const;
 }
 
@@ -35,7 +35,12 @@ export function bottomTabMetrics(layout: ReturnType<typeof adaptiveLayout>, font
   const compact = layout.hasCompactHeight || besideIcon;
   const iconSize = compact ? 22 : 26;
   const labelSize = compact ? 12 : 11;
-  const labelHeight = Math.ceil(labelSize * fontScale * 1.25);
+  // Below-icon labels wrap at accessibility sizes; reserve room for the longest
+  // localized destination rather than allocating only one line.
+  const labelWidth = Math.max(1, (layout.availableWidth - 16) / 4 - 8);
+  const labelLines = !besideIcon && fontScale > 1.2
+    ? Math.max(1, Math.ceil(13 * labelSize * fontScale * 0.6 / labelWidth)) : 1;
+  const labelHeight = Math.ceil(labelSize * fontScale * 1.25) * labelLines;
   const rowHeight = Math.max(44, (besideIcon
     ? Math.max(iconSize, labelHeight)
     : iconSize + labelHeight + 2) + 10);

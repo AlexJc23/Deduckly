@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   },
 
   googleButton: {
-    height: 54,
+    minHeight: 54,
     borderRadius: 15,
     borderWidth: 1,
     borderColor: "#DDE4ED",
@@ -489,15 +489,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
     marginTop: 0,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   googleButtonTablet: {
-    height: 58,
+    minHeight: 58,
     borderRadius: 16,
     marginTop: 38,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   googleButtonText: {
+    flexShrink: 1,
+    textAlign: "center",
     fontSize: 19,
     fontWeight: "700",
     color: "#273449",
@@ -583,7 +589,7 @@ const styles = StyleSheet.create({
   },
 
   inputContainer: {
-    height: 54,
+    minHeight: 54,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 15,
@@ -594,14 +600,14 @@ const styles = StyleSheet.create({
   },
 
   inputContainerTablet: {
-    height: 58,
+    minHeight: 58,
     borderRadius: 15,
     paddingHorizontal: 17,
   },
 
   input: {
     flex: 1,
-    height: "100%",
+    minHeight: 54,
     marginLeft: 10,
     fontSize: 15,
     color: "#273449",
@@ -628,7 +634,7 @@ const styles = StyleSheet.create({
   },
 
   signInButton: {
-    height: 54,
+    minHeight: 54,
     borderRadius: 15,
     backgroundColor: "#0072B5",
     flexDirection: "row",
@@ -645,11 +651,15 @@ const styles = StyleSheet.create({
     },
 
     elevation: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   signInButtonTablet: {
-    height: 58,
+    minHeight: 58,
     borderRadius: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   signInButtonDisabled: {
@@ -657,6 +667,8 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
+    flexShrink: 1,
+    textAlign: "center",
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "800",

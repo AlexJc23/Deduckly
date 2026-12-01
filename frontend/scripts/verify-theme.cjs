@@ -2,11 +2,11 @@ const fs = require('fs'), path = require('path'), Module = require('module'), as
 const root = process.env.DEDUCKLY_FRONTEND || path.resolve(__dirname, '..');
 const resolve = name => require.resolve(name, { paths: [root] });
 const ts = require(resolve('typescript')), React = require(resolve('react')), server = require(resolve('react-dom/server')), native = require(resolve('react-native-web'));
-let dark = false, width = 390, keyboardBackground;
+let dark = false, width = 390, keyboardBackground, fontScale = 1, inputProps;
 const original = Module._load;
 Module._load = function(id, parent, main) {
  if (id === '@react-native-async-storage/async-storage') return { getItem: async () => null, setItem: async () => {} };
-  if (id === 'react-native') return { ...native, KeyboardAvoidingView: props => { keyboardBackground = native.StyleSheet.flatten(props.style)?.backgroundColor; return React.createElement(native.View, props); }, useWindowDimensions: () => ({ width, height: 844, scale: 1, fontScale: 1 }) };
+  if (id === 'react-native') return { ...native, TextInput: props => { inputProps=props; return React.createElement(native.TextInput,props); }, KeyboardAvoidingView: props => { keyboardBackground = native.StyleSheet.flatten(props.style)?.backgroundColor; return React.createElement(native.View, props); }, useWindowDimensions: () => ({ width, height: 844, scale: 1, fontScale }) };
   if (id === '@/theme/theme' || (id === './theme' && parent.filename.includes('/theme/'))) return { useAppTheme: () => ({ dark }) };
   if (id === 'react-native-safe-area-context') return { SafeAreaView: native.View, useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) };
   if (id === 'expo-router') return { router: { push() {} } };
@@ -22,7 +22,7 @@ Module._load = function(id, parent, main) {
 };
 for (const ext of ['.ts', '.tsx']) require.extensions[ext] = (module, file) => module._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, file);
 const { appearanceColor: color } = require(root + '/src/theme/palette.ts');
-const { themedStyle, View, Text } = require(root + '/src/theme/components.tsx');
+const { themedStyle, View, Text, TextInput } = require(root + '/src/theme/components.tsx');
 const { ReportBody } = require(root + '/src/features/reports/components/ReportBody.tsx');
 const { PreferenceSection } = require(root + '/src/features/settings/components/PreferenceSection.tsx');
 const { PreferenceInput } = require(root + '/src/features/settings/components/PreferenceInput.tsx');
@@ -56,3 +56,20 @@ for (dark of [false, true]) for (width of [320, 390, 1024]) {
   fs.writeFileSync(`${output}/${dark ? 'dark' : 'light'}-${width}.html`, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:${dark ? '#101722' : '#F8FAFC'}}${native.StyleSheet.getSheet().textContent}</style><main style="max-width:${width}px;margin:auto">${body}</main>`);
 }
 console.log('Passed palette, brand/white-text preservation, light-style identity, animation/layout-property preservation, and phone/tablet report, form, and Offer Analyzer renders in both themes.');
+
+// Dynamic Type must grow fields without changing the text scale or stored input.
+for (fontScale of [1, 1.2, 1.3, 2, 3.12]) for (dark of [false,true]) {
+ server.renderToStaticMarkup(React.createElement(TextInput, {
+  value:'150.00', accessibilityLabel:'Daily income goal',
+  style:{height:48,fontSize:18,padding:10},
+ }));
+ const style=native.StyleSheet.flatten(inputProps.style);
+ assert.equal(inputProps.value,'150.00');
+ assert.notEqual(inputProps.allowFontScaling,false);
+ assert.equal(inputProps.maxFontSizeMultiplier,undefined);
+ if(fontScale>1.2){assert.equal(style.height,undefined);assert(style.minHeight>=18*fontScale*1.4+19);}
+ else assert.equal(style.height,48,'Default-size inputs retain original dimensions');
+ server.renderToStaticMarkup(React.createElement(TextInput,{multiline:true,value:'Saved notes',style:{minHeight:160,fontSize:15}}));
+ assert(native.StyleSheet.flatten(inputProps.style).minHeight>=160,'Multiline fields retain their minimum space');
+}
+console.log('PASS shared inputs retain values, multiline space, full text scaling and default dimensions, and grow at larger text sizes in both themes.');

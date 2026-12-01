@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
 
   button: {
     width: "100%",
-    height: 54,
+    minHeight: 54,
     marginTop: 25,
     borderRadius: 15,
     backgroundColor: "#0072B5",
@@ -503,6 +503,8 @@ const styles = StyleSheet.create({
     },
 
     elevation: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   buttonPressed: {
@@ -515,6 +517,8 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
+    flexShrink: 1,
+    textAlign: "center",
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "800",

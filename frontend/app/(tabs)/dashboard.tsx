@@ -22,7 +22,7 @@ import { ShiftEntryPoint } from '@/features/shifts/entry-point';
 import { useShifts } from '@/features/shifts/context';
 import { elapsedMinutes, platformName } from '@/features/shifts/presentation';
 import { getPendingTrip } from '@/services/siri.service';
-import { Pressable, SafeAreaView, Text, View } from '@/theme/components';
+import { Pressable, SafeAreaView, ScrollView, Text, View } from '@/theme/components';
 import { Ionicons } from '@/theme/icons';
 import { useAppTheme } from '@/theme/theme';
 
@@ -122,6 +122,8 @@ export default function DashboardScreen() {
 
   const shiftMinutes = activeShift ? elapsedMinutes(activeShift.data.started_at, null, now) : null;
 
+  const largeText = fontScale > 1.2;
+  const ContentContainer = largeText ? ScrollView : View;
   const usableHeight = viewportHeight - DASHBOARD_BOTTOM_GAP
     - (showBanner ? 32 * fontScale : 0)
     - (report.isError ? 76 * fontScale : 0)
@@ -130,16 +132,16 @@ export default function DashboardScreen() {
   const tightIdlePhone = !active && !grid && viewportWidth <= 400 && usableHeight < 745;
   const compact = tightIdlePhone || usableHeight < 670 || fontScale > 1.2;
   const condensed = usableHeight < 510 || fontScale > 1.3;
-  const showStats = !condensed && (grid || usableHeight >= 570);
+  const showStats = largeText || (!condensed && (grid || usableHeight >= 570));
   const compactColumns = grid && !book;
   // Split View can be tall enough for the summary but too narrow for every
   // shortcut to fit above the tab bar, especially with wrapped labels.
   const narrowShortWindow = !grid && viewportWidth <= 480 && usableHeight < 640;
-  const compactActions = compactColumns || (!grid && condensed) || narrowShortWindow;
+  const compactActions = !largeText && (compactColumns || (!grid && condensed) || narrowShortWindow);
   const panelOpen = actionsOpen && compactActions;
-  const distributeActions = !grid && !compactActions && !panelOpen
+  const distributeActions = !largeText && !grid && !compactActions && !panelOpen
     && (!compact || (tightIdlePhone && usableHeight >= 650 && fontScale <= 1.2));
-  const minimalSummary = !grid && viewportHeight < 410;
+  const minimalSummary = !largeText && !grid && viewportHeight < 410;
 
   // Continuous density prevents a small change in phone height leaving a large empty area.
   const density = Math.max(0, Math.min(tightIdlePhone ? 0.25 : 1, (usableHeight - (grid ? 300 : 540)) / 220));
@@ -232,12 +234,13 @@ export default function DashboardScreen() {
   );
 
   const quickActions = (
-    <View style={[s.quick, grid && s.compactQuick]}>
+    <View style={[s.quick, largeText && s.largeQuick, grid && s.compactQuick]}>
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/income/create')}
         style={[
           s.quickButton,
+          largeText && s.largeQuickButton,
           compact && {
             minHeight: Math.max(48, layout.actionHeight - 12),
             paddingHorizontal: layout.padding,
@@ -259,6 +262,7 @@ export default function DashboardScreen() {
         onPress={() => router.push('/expense/create')}
         style={[
           s.quickButton,
+          largeText && s.largeQuickButton,
           compact && {
             minHeight: Math.max(48, layout.actionHeight - 12),
             paddingHorizontal: layout.padding,
@@ -362,7 +366,7 @@ export default function DashboardScreen() {
 
           {showStats && <>
           <View style={s.divider} />
-          <View style={s.stats}>
+          <View style={[s.stats, largeText && s.largeStats]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('Mileage breakdown')}
@@ -379,7 +383,7 @@ export default function DashboardScreen() {
                     : `${t('Business miles')}: ${summary.businessMiles ?? '—'}`,
                 )
               }
-              style={[s.stat, compact && { minHeight: 54 + 22 * layout.density, gap: 3 }]}
+              style={[s.stat, largeText && s.largeStat, compact && { minHeight: 54 + 22 * layout.density, gap: 3 }]}
             >
               <Ionicons name="trail-sign-outline" size={25} color="#0072B5" />
               <Text style={[s.metric, roomyIPad && s.ipadTitle]}>
@@ -396,7 +400,7 @@ export default function DashboardScreen() {
             <View
               style={[
                 s.stat,
-                s.statBorder,
+                s.statBorder, largeText && s.largeStat, largeText && s.largeStatBorder,
                 compact && { minHeight: 54 + 22 * layout.density, gap: 3 },
               ]}
             >
@@ -408,7 +412,7 @@ export default function DashboardScreen() {
             <View
               style={[
                 s.stat,
-                s.statBorder,
+                s.statBorder, largeText && s.largeStat, largeText && s.largeStatBorder,
                 compact && { minHeight: 54 + 22 * layout.density, gap: 3 },
               ]}
               accessibilityLabel={t('Active shift elapsed time')}
@@ -445,9 +449,13 @@ export default function DashboardScreen() {
           setAvailableHeight(event.nativeEvent.layout.height);
         }}
       >
-      <View
+      <ContentContainer
+        {...(largeText ? {
+          contentContainerStyle: [s.content, { gap: layout.gap }],
+          keyboardShouldPersistTaps: 'handled' as const,
+        } : {})}
         testID={condensed ? 'dashboard-condensed' : grid ? 'dashboard-wide' : 'dashboard-standard'}
-        style={[s.content, { width: contentWidth, gap: layout.gap }, roomyIPad && s.ipadContent,
+        style={largeText ? { width: contentWidth, flex: 1 } : [s.content, { width: contentWidth, gap: layout.gap }, roomyIPad && s.ipadContent,
           book && { marginLeft: Math.max(0, insets.right - insets.left), marginRight: Math.max(0, insets.left - insets.right) }]}>
         <View style={[s.header, compact && s.compactHeader]}>
           <Pressable
@@ -512,7 +520,7 @@ export default function DashboardScreen() {
             <Text style={s.muted}>{t('Check trip tracking')}</Text>
           </Pressable>
         )}
-      </View>
+      </ContentContainer>
 
       </View>
 
@@ -522,6 +530,11 @@ export default function DashboardScreen() {
 }
 
 const s = StyleSheet.create({
+  largeQuick: { flexDirection: 'column' },
+  largeQuickButton: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', width: '100%' },
+  largeStat: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
+  largeStats: { flexDirection: 'column', alignItems: 'stretch' },
+  largeStatBorder: { borderLeftWidth: 0, borderTopWidth: 1, paddingTop: 12 },
   ipadContent: { paddingTop: 24, gap: 20 },
   ipadBody: { gap: 24 },
   ipadActions: { gap: 18 },

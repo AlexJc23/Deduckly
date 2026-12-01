@@ -51,7 +51,7 @@ export function OnboardingScreen({ screen, onboarding, onContinue, onSkip, child
       styles.scroll, isSmallPhone && styles.scrollCompact, isTablet && styles.scrollTablet,
     ]}>
       <View style={[styles.container, isTablet && styles.containerTablet]}>
-        <View style={styles.header}>
+        <View style={[styles.header, fontScale > 1.2 && { flexDirection: 'column', alignItems: 'flex-start', gap: 8 }]}>
           <Text style={styles.wordmark}><Translated text={"Deduckly"} /></Text>
           {ready && <Text style={styles.step}><Translated text="{step} of {total}" params={{ step: step + 1, total: 4 }} /></Text>}
         </View>

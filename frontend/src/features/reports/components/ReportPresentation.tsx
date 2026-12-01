@@ -17,7 +17,7 @@ export function ReportRow({ label, value, detail, color }: { label: string; valu
   const { fontScale } = useWindowDimensions();
   return <View style={[s.row, (!isTablet || fontScale > 1.2) && s.stacked]}>
     <View style={s.rowCopy}><Text style={s.label}>{<Translated text={label} />}</Text>{detail && <Text style={s.detail}><Translated text={detail} /></Text>}</View>
-    <Text selectable numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.value, color ? { color } : undefined]}>{value}</Text></View>;
+    <Text selectable numberOfLines={fontScale > 1.2 ? undefined : 1} adjustsFontSizeToFit={fontScale <= 1.2} minimumFontScale={0.8} style={[s.value, color ? { color } : undefined]}>{value}</Text></View>;
 }
 export function ReportOverview({ report }: { report: CurrentReport }) {
   useLanguage();
@@ -33,13 +33,14 @@ export function ReportOverview({ report }: { report: CurrentReport }) {
       { label: "Business mileage", impact: undefined, value: miles(report.total_miles), detail: "Distance across your business trips" }].map(item =>
       <View key={item.label} style={[s.metric, columns ? s.metricColumn : s.metricFull]}>
         <Text style={s.label}>{<Translated text={item.label} />}</Text>
-        <Text selectable numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.metricValue, item.impact && { color: item.impact }]}>{item.value}</Text>
+        <Text selectable numberOfLines={fontScale > 1.2 ? undefined : 1} adjustsFontSizeToFit={fontScale <= 1.2} minimumFontScale={0.8} style={[s.metricValue, item.impact && { color: item.impact }]}>{item.value}</Text>
         <Text style={s.detail}>{<Translated text={item.detail} />}</Text>
       </View>)}
   </View>;
 }
 export function ReportDeductions({ report }: { report: CurrentReport }) {
   useLanguage();
+  const { fontScale } = useWindowDimensions();
   const vehicleMethods = report.report_version === 2 ? report.vehicle_rows?.map(row => row.method) ?? [] : [];
   const mixed = vehicleMethods.includes('standard_mileage') && vehicleMethods.includes('actual_expenses');
   const standard = !mixed && (vehicleMethods.length ? vehicleMethods.every(method => method === 'standard_mileage') : report.tax_method === 'standard_mileage');
@@ -50,7 +51,7 @@ export function ReportDeductions({ report }: { report: CurrentReport }) {
     {standard && <ReportRow label="Mileage deduction" value={money(report.mileage_deduction)} detail="Deduction recorded for your business mileage" />}
     <ReportRow label="Deductible expenses" value={money(report.deductible_expense_total)} detail={standard ? "Eligible expenses after the mileage-method adjustment" : "Eligible expense amounts after business-use adjustments"} />
     <ReportRow label={incomplete ? 'Estimated deduction subtotal' : 'Total deductions'} value={money(report.total_deductions)} detail={mixed ? 'Combined estimate from the selected vehicle methods' : standard ? "Mileage deduction + deductible expenses" : "Deductible expenses under your selected method"} />
-    <View style={s.highlight}><Text style={s.label}><Translated text={"Income after deductions"} /></Text><Text selectable numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.heroValue, { color: reportImpactColor(report.net_profit) }]}>{money(report.net_profit)}</Text>
+    <View style={s.highlight}><Text style={s.label}><Translated text={"Income after deductions"} /></Text><Text selectable numberOfLines={fontScale > 1.2 ? undefined : 1} adjustsFontSizeToFit={fontScale <= 1.2} minimumFontScale={0.8} style={[s.heroValue, { color: reportImpactColor(report.net_profit) }]}>{money(report.net_profit)}</Text>
       <Text style={s.detail}><Translated text={"Recorded income − total deductions. This is the report’s net profit calculation, not income minus recorded spending."} /></Text></View>
   </View>;
 }

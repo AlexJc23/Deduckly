@@ -386,13 +386,15 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    height: 54,
+    minHeight: 54,
     borderRadius: 15,
     backgroundColor: "#0072B5",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 9,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   buttonDisabled: {
@@ -400,6 +402,8 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
+    flexShrink: 1,
+    textAlign: "center",
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "800",

@@ -1,6 +1,6 @@
 import { useLanguage, Translated } from "@/i18n/language";
 import { Pressable, Text, View } from "@/theme/components";
-import { StyleSheet } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@/theme/icons";
 
@@ -20,6 +20,7 @@ export function ExpenseCard({
   expense,
 }: Props) {
   const { locale } = useLanguage();
+  const { fontScale } = useWindowDimensions();
   const category =
     EXPENSE_CATEGORY_LABELS[
       expense.category
@@ -44,7 +45,7 @@ export function ExpenseCard({
         )
       }
     >
-      <View style={styles.topRow}>
+      <View style={[styles.topRow, fontScale > 1.2 && { flexDirection: 'column', alignItems: 'stretch', gap: 12 }]}>
         <View style={styles.categoryContainer}>
           <View style={styles.categoryIcon}>
             <Ionicons
@@ -82,7 +83,7 @@ export function ExpenseCard({
         </View>
       </View>
 
-      <View style={styles.bottomRow}>
+      <View style={[styles.bottomRow, { flexWrap: 'wrap', gap: 8 }]}>
         <View style={styles.dateRow}>
           <Ionicons
             name="calendar-outline"
@@ -144,6 +145,7 @@ const styles = StyleSheet.create({
   },
 
   category: {
+    flexShrink: 1,
     fontSize: 15,
     fontWeight: "700",
     color: "#111827",

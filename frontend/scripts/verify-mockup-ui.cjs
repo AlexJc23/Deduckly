@@ -29,12 +29,21 @@ const core=require(root+'/src/i18n/core.ts'),{spanish}=require(root+'/src/i18n/e
 const fixture={owner:'1',local:true,dirty:false,detector:{driving:true,miles:2.25},data:{client_id:'s',started_at:new Date(Date.now()-7200000).toISOString(),ended_at:null,planned_end_at:new Date(Date.now()+3600000).toISOString(),segments:[{distance_miles:97.66,excluded:false}],platform_sessions:[{platform:'lyft',ended_at:null}]}};
 const render=()=>{zeroCursor=0;booleanCursor=0;scrollProps=undefined;handlers=[];return server.renderToStaticMarkup(React.createElement(Screen));};
 let renders=0;
-for(const lang of ['en','es'])for(width of [320,390,430,768,1024,1366])for(fontScale of [1,1.5,2])for(dark of [false,true])for(const active of [false,true]){
+for(const lang of ['en','es'])for(width of [320,390,430,768,1024,1366])for(fontScale of [1,1.2,1.3,1.5,2,3.12])for(dark of [false,true])for(const active of [false,true]){
  core.setRuntimeLanguage(lang);entries=active?[fixture]:[];manual=false;const html=render();
- assert.equal(scrollProps,undefined);assert(html.includes('$123.45'));assert(!html.includes('NaN'));assert(!html.includes('Infinity'));assert.equal(html.includes('99.91'),active);
+ assert.equal(!!scrollProps,fontScale>1.2);assert(html.includes('$123.45'));assert(!html.includes('NaN'));assert(!html.includes('Infinity'));assert.equal(html.includes('99.91'),active);
  const earnings=lang==='es'?spanish["Today's Earnings"]:"Today's Earnings";
  assert(html.replaceAll("&#x27;", "'").includes(earnings));assert.equal(html.includes(lang==='es'?spanish['View Shift']:'View Shift'),active);assert(html.includes('62%'));assert.equal(dashboardSummary(report,goal).progress,62);assert(!html.includes('>Deduckly<'));assert(!html.includes('View your trips'));renders++;
 }
+// Every primary action stays reachable at accessibility sizes, including an active shift.
+core.setRuntimeLanguage('en');width=320;availableWidth=320;availableHeight=420;fontScale=3.12;
+for (const active of [false,true]) {
+ entries=active?[fixture]:[];
+ const html=render();assert(scrollProps);assert.equal(scrollProps.style.flex,1);
+ for(const label of ['Offer Analyzer','Start a trip','Add Income','Add Expense','Trips saved'])assert(html.includes(label),label);
+ assert.equal(html.includes('More actions'),false);
+}
+availableWidth=0;
 // Short landscape keeps tracking visible and opens secondary actions inline.
 core.setRuntimeLanguage('en');availableWidth=600;availableHeight=320;fontScale=1;entries=[fixture];
 let compact=render();assert(compact.includes('More actions'));assert(compact.includes('View Shift'));assert(!compact.includes('Add Expense'));assert.equal(scrollProps,undefined);
