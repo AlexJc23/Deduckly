@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { Text, TextInput, View } from "@/theme/components";
+import { getCurrentUser } from "@/features/auth/api/auth.api";
+import { skipGoalDefaults } from "../utils/goal-input";
 import { updateCurrentUser } from "@/features/auth/api/user.api";
 import { OnboardingScreen, type OnboardingContent } from "../components/onboarding-screen";
 import { useOnboarding } from "../hooks/use-onboarding";
@@ -24,6 +26,19 @@ export function GoalsScreen({ onboarding }: { onboarding: ReturnType<typeof useO
   const [monthly, setMonthly] = useState(onboarding.initialGoals.monthly);
   const queryClient = useQueryClient();
 
+  function skip() {
+    Keyboard.dismiss();
+    void onboarding.runAction(async () => {
+      const user = await getCurrentUser();
+      const defaults = skipGoalDefaults(user);
+      if (Object.keys(defaults).length) {
+        await updateCurrentUser(defaults);
+        await queryClient.invalidateQueries({ queryKey: ["current-user"] });
+      }
+      return true;
+    }, "We couldn’t save your goals. Check your connection and try again.");
+  }
+
   function save() {
     Keyboard.dismiss();
     let dailyGoal: string | null, monthlyGoal: string | null;
@@ -44,7 +59,7 @@ export function GoalsScreen({ onboarding }: { onboarding: ReturnType<typeof useO
 
   return <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
     <OnboardingScreen screen={content} onboarding={onboarding} onContinue={save}
-      onSkip={() => { Keyboard.dismiss(); void onboarding.runAction(); }}>
+      onSkip={skip}>
       <View style={styles.fields}>
         <View style={styles.field}>
           <Text style={styles.label}><Translated text="Daily income goal" /> · {onboarding.initialGoals.currency}</Text>

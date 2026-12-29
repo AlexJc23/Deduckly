@@ -120,3 +120,11 @@ assert.deepEqual(modalProps.supportedOrientations, ['portrait', 'portrait-upside
 assert.equal(modalProps.transparent, true);
 assert.equal(modalProps.onRequestClose, onRequestClose);
 console.log('PASS native modals allow both landscape orientations without changing their dismissal behavior.');
+
+for (const width of [320, 393, 430, 768]) {
+ const layout=adaptiveLayout(width,844);
+ const normal=bottomTabMetrics(layout,1),large=bottomTabMetrics(layout,3.12);
+ assert(large.rowHeight>normal.rowHeight+50,'Large localized labels have multiline room');
+ assert.equal(large.labelPosition,'below-icon');
+}
+console.log('PASS accessibility-sized bottom tabs reserve room for wrapped localized labels.');

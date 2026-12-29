@@ -1,5 +1,5 @@
 import { useLanguage, Translated } from "@/i18n/language";
-import { View, Text, TextInput, Pressable, AnimatedView } from "@/theme/components";
+import { View, ScrollView, Text, TextInput, Pressable, AnimatedView } from "@/theme/components";
 import { Animated, Easing, StyleSheet, KeyboardAvoidingView, Platform, Keyboard, InputAccessoryView } from "react-native";
 import { AdaptiveModal as Modal } from '@/components/ui/AdaptiveModal';
 import { useEffect, useRef, useState } from "react";
@@ -74,6 +74,7 @@ export function IncomeModal({
             },
           ]}
         >
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
           <View style={styles.handle} />
 
           <View style={styles.header}>
@@ -170,6 +171,7 @@ export function IncomeModal({
             <Text style={styles.skipText}>
               <Translated text={"Skip"} /></Text>
           </Pressable>
+          </ScrollView>
         </AnimatedView>
       </KeyboardAvoidingView>
     </Modal>
@@ -189,6 +191,7 @@ const styles = StyleSheet.create({
   },
 
   sheet: {
+    maxHeight: "90%",
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
@@ -272,7 +275,7 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    height: 52,
+    minHeight: 52,
     backgroundColor: "#F8FAFC",
     borderRadius: 14,
     borderWidth: 1,
@@ -300,7 +303,7 @@ const styles = StyleSheet.create({
   },
 
   saveButton: {
-    height: 52,
+    minHeight: 52,
     borderRadius: 14,
     backgroundColor: "#4A6FE3",
     flexDirection: "row",
@@ -317,6 +320,8 @@ const styles = StyleSheet.create({
     },
 
     elevation: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   saveButtonPressed: {
@@ -331,10 +336,12 @@ const styles = StyleSheet.create({
   },
 
   skipButton: {
-    height: 44,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 5,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   skipButtonPressed: {

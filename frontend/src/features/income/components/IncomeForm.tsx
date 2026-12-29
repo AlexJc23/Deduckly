@@ -256,11 +256,13 @@ const styles = StyleSheet.create({
 
   row: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
   },
 
   choice: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 140,
     minHeight: 46,
     alignItems: "center",
     justifyContent: "center",

@@ -88,12 +88,19 @@ export default function TabsLayout() {
           ? [styles.tabletTabBar, { paddingTop: Math.max(50, layout.insets.top), paddingBottom: layout.insets.bottom }]
           : [styles.tabBar, bottom.style], dark),
 
+        tabBarAllowFontScaling: true,
+        // The navigator's default Label is single-line. Supply a wrapping label
+        // at larger sizes so localized destination names remain readable.
+        tabBarLabel: layout.fontScale > 1.2 ? ({ children, color }) => (
+          <Text style={[styles.tabBarLabel, { color, fontSize: bottom.labelSize, textAlign: 'center', flexShrink: 1 }]}>{children}</Text>
+        ) : undefined,
+
         tabBarItemStyle: isTablet
           ? [styles.tabletTabBarItem, { height: sidebarTabItemHeight(layout.fontScale), minHeight: sidebarTabItemHeight(layout.fontScale) }]
           : styles.tabBarItem,
 
         tabBarLabelPosition: isTablet ? 'beside-icon' : bottom.labelPosition,
-        tabBarLabelStyle: [styles.tabBarLabel, !isTablet && { fontSize: bottom.labelSize }],
+        tabBarLabelStyle: [styles.tabBarLabel, !isTablet && { fontSize: bottom.labelSize }, layout.fontScale > 1.2 && { textAlign: 'center', flexShrink: 1 }],
         tabBarIconStyle: isTablet ? undefined : {
           width: bottom.iconSize,
           height: bottom.iconSize,

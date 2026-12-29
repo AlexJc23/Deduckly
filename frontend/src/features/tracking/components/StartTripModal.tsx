@@ -180,6 +180,7 @@ export function StartTripModal({
             },
           ]}
         >
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
           <View style={styles.handle} />
 
           {step === "category" ? (
@@ -459,6 +460,7 @@ export function StartTripModal({
               </Pressable>
             </>
           )}
+          </ScrollView>
         </AnimatedView>
       </View>
     </Modal>
@@ -477,6 +479,7 @@ const styles = StyleSheet.create({
   },
 
   sheet: {
+    maxHeight: "90%",
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
@@ -648,7 +651,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButton: {
-    height: 52,
+    minHeight: 52,
     marginTop: 22,
     borderRadius: 14,
     backgroundColor: "#4A6FE3",
@@ -666,6 +669,8 @@ const styles = StyleSheet.create({
     },
 
     elevation: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   primaryButtonPressed: {

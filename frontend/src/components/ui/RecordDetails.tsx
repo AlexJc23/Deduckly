@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { useAdaptiveLayout } from '@/hooks/use-adaptive-layout';
 import { useLanguage } from '@/i18n/language';
@@ -53,9 +53,10 @@ export function RecordDetails({ summary, fields, aside, actions }: {
 export function RecordAmount({ value, kind }: { value: number | string; kind: 'income' | 'expense' }) {
   const { locale, t } = useLanguage();
   const income = kind === 'income';
+  const { fontScale } = useWindowDimensions();
   const formatted = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(Number(value));
   return (
-    <View style={styles.amountBlock}>
+    <View style={[styles.amountBlock, fontScale > 1.2 && { flexDirection: 'column', alignItems: 'stretch' }]}>
       <View style={[styles.icon, income && styles.incomeIcon]}>
         <Ionicons name={income ? 'arrow-down-outline' : 'receipt-outline'} size={22} color={income ? '#15803D' : '#0072B5'} />
       </View>

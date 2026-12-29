@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    height: 54,
+    minHeight: 54,
     paddingHorizontal: 15,
     borderRadius: 14,
     borderWidth: 1,
@@ -587,14 +587,14 @@ const styles = StyleSheet.create({
   },
 
   inputTablet: {
-    height: 58,
+    minHeight: 58,
     borderRadius: 15,
     fontSize: 16,
     paddingHorizontal: 17,
   },
 
   inputContainer: {
-    height: 54,
+    minHeight: 54,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 15,
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
   },
 
   inputContainerTablet: {
-    height: 58,
+    minHeight: 58,
     borderRadius: 15,
     paddingHorizontal: 17,
   },
@@ -640,18 +640,22 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    height: 54,
+    minHeight: 54,
     borderRadius: 15,
     backgroundColor: "#0072B5",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 9,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   buttonTablet: {
-    height: 58,
+    minHeight: 58,
     borderRadius: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   buttonDisabled: {
@@ -659,6 +663,8 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
+    flexShrink: 1,
+    textAlign: "center",
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "800",
@@ -685,7 +691,7 @@ const styles = StyleSheet.create({
   },
 
   googleButton: {
-    height: 54,
+    minHeight: 54,
     borderRadius: 15,
     borderWidth: 1,
     borderColor: "#DDE4ED",
@@ -694,14 +700,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   googleButtonTablet: {
-    height: 58,
+    minHeight: 58,
     borderRadius: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   googleButtonText: {
+    flexShrink: 1,
+    textAlign: "center",
     fontSize: 19,
     fontWeight: "700",
     color: "#273449",

@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
 
   verifyButton: {
-    height: 54,
+    minHeight: 54,
     marginTop: 22,
     borderRadius: 15,
     backgroundColor: "#0072B5",
@@ -286,6 +286,8 @@ const styles = StyleSheet.create({
     },
 
     elevation: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   verifyButtonDisabled: {
@@ -293,6 +295,8 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
+    flexShrink: 1,
+    textAlign: "center",
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "800",

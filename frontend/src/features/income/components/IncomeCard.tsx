@@ -1,6 +1,6 @@
 import { useLanguage, Translated } from "@/i18n/language";
 import { Pressable, Text, View } from "@/theme/components";
-import { StyleSheet } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@/theme/icons";
 
@@ -20,6 +20,7 @@ export function IncomeCard({
   income,
 }: IncomeCardProps) {
   const { locale } = useLanguage();
+  const { fontScale } = useWindowDimensions();
   const date = new Date(
     income.received_at ?? income.created_at,
   ).toLocaleDateString(locale, DATE_OPTIONS);
@@ -52,7 +53,7 @@ export function IncomeCard({
           <View style={styles.titleContent}>
             <Text
               style={styles.title}
-              numberOfLines={1}
+              numberOfLines={fontScale > 1.2 ? undefined : 1}
             >
               {title}
             </Text>
@@ -72,7 +73,7 @@ export function IncomeCard({
         />
       </View>
 
-      <View style={styles.amountRow}>
+      <View style={[styles.amountRow, fontScale > 1.2 && { flexDirection: 'column', alignItems: 'flex-start', gap: 8 }]}>
         <Text style={styles.amount}>
           ${Number(income.amount).toFixed(2)}
         </Text>

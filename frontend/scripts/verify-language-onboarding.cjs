@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), Module = require('module'), as
 const root = path.resolve(__dirname, '..');
 const ts = require('typescript'), React = require('react'), server = require('react-dom/server'), native = require('react-native-web');
 const storage = new Map();
-let width = 320, height = 844, fontScale = 1, dark = false, saved, captured, rejectSave = false;
+let width = 320, height = 844, fontScale = 1, dark = false, saved, captured, rejectSave = false, currentUser = {}, rejectLoad = false;
 const original = Module._load;
 Module._load = function(id, parent, main) {
   if (id === '@react-native-async-storage/async-storage') return { getItem: async key => storage.get(key) ?? null, setItem: async (key, value) => { storage.set(key, value); } };
@@ -17,6 +17,7 @@ Module._load = function(id, parent, main) {
   if (id === 'expo-symbols') return { SymbolView: () => null };
   if (id.endsWith('.svg')) return () => null;
   if (id === '@tanstack/react-query') return { useQueryClient: () => ({ invalidateQueries: async () => {} }) };
+  if (id === '@/features/auth/api/auth.api') return { getCurrentUser: async () => { if(rejectLoad) throw Error('offline'); return currentUser; } };
   if (id === '@/features/auth/api/user.api') return { updateCurrentUser: async payload => { if (rejectSave) throw new Error('offline'); saved = payload; } };
   if (id === '../components/onboarding-screen' && parent.filename.endsWith('/goals-screen.tsx')) {
     const actual = original.call(this, id, parent, main);
@@ -85,7 +86,7 @@ const { GoalsScreen } = require('../src/features/onboarding/screens/goals-screen
     [3, require('../src/features/onboarding/screens/welcome-screen.tsx').WelcomeScreen],
   ];
   let layoutRenders=0;
-  for(const lang of ['en','es'])for(dark of [false,true])for(const dimensions of [[320,568],[390,700],[430,830],[768,1000],[1024,700],[1366,900],[500,700]])for(fontScale of [1,2]){
+  for(const lang of ['en','es'])for(dark of [false,true])for(const dimensions of [[320,568],[390,700],[430,830],[768,1000],[1024,700],[1366,900],[500,700]])for(fontScale of [1,1.3,2,3.12]){
     [width,height]=dimensions;core.setRuntimeLanguage(lang);
     for(const [step,Component] of screens){
       const onboarding={initialGoals:{daily:'150',monthly:'3000',currency:'USD'},step,userId:1,loading:false,isLoading:false,busy:false,error:'',runAction(){},setError(){}};
@@ -110,11 +111,24 @@ const { GoalsScreen } = require('../src/features/onboarding/screens/goals-screen
   assert.equal(failure, 'save failed');
   saved = undefined;
   captured.onSkip(); await pending;
-  assert.equal(advanced, 2); assert.equal(saved, undefined, 'Skip never updates account data');
+  assert.equal(advanced, 1, 'Failed default save does not advance');
+  rejectSave = false; failure = '';
+  captured.onSkip(); await pending;
+  assert.equal(advanced, 2); assert.deepEqual(saved, {daily_income_goal:'150.00', monthly_income_goal:'3000.00'});
+  currentUser={daily_income_goal:'275.00',monthly_income_goal:'6000.00'};saved=undefined;
+  captured.onSkip(); await pending;
+  assert.equal(advanced, 3);assert.equal(saved,undefined,'Saved targets survive skipping');
+  currentUser={daily_income_goal:0,monthly_income_goal:null};
+  captured.onSkip(); await pending;
+  assert.deepEqual(saved,{monthly_income_goal:'3000.00'},'Only missing targets default; explicit zero is preserved');
+  assert.equal(advanced,4);
+  saved=undefined;rejectLoad=true;
+  captured.onSkip(); await pending;
+  assert.equal(advanced,4);assert.equal(saved,undefined,'Failed fresh read never overwrites targets or advances');
   onboarding.initialGoals.daily = '-10'; failure = '';
   server.renderToStaticMarkup(React.createElement(GoalsScreen, { onboarding }));
   captured.onContinue();
-  assert.ok(failure.includes('positive amount')); assert.equal(advanced, 2); assert.equal(saved, undefined);
+  assert.ok(failure.includes('positive amount')); assert.equal(advanced, 4); assert.equal(saved, undefined);
   core.setRuntimeLanguage('en');
   console.log('Passed onboarding progress migration/account isolation, decimal validation, language persistence/interpolation/fallback, goal save/skip/failure handlers, user-data preservation, and 12 English/Spanish phone/tablet goals renders in both themes.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

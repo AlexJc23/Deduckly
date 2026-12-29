@@ -1,5 +1,5 @@
 import { useLanguage, Translated } from "@/i18n/language";
-import { View, Text, Pressable, AnimatedView } from "@/theme/components";
+import { View, ScrollView, Text, Pressable, AnimatedView } from "@/theme/components";
 import { Animated, Easing, StyleSheet } from "react-native";
 import { AdaptiveModal as Modal } from '@/components/ui/AdaptiveModal';
 import { useEffect, useRef, useState } from "react";
@@ -69,6 +69,7 @@ export function EndTripModal({
             },
           ]}
         >
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
           <View style={styles.handle} />
 
           <View style={styles.header}>
@@ -105,6 +106,7 @@ export function EndTripModal({
             <Text style={styles.endText}>
               <Translated text={"End Trip"} /></Text>
           </Pressable>
+          </ScrollView>
         </AnimatedView>
       </View>
     </Modal>
@@ -123,6 +125,7 @@ const styles = StyleSheet.create({
   },
 
   sheet: {
+    maxHeight: "90%",
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
@@ -174,7 +177,7 @@ const styles = StyleSheet.create({
   },
 
   resumeButton: {
-    height: 52,
+    minHeight: 52,
     borderRadius: 14,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
@@ -182,6 +185,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   buttonPressed: {
@@ -196,7 +201,7 @@ const styles = StyleSheet.create({
   },
 
   endButton: {
-    height: 52,
+    minHeight: 52,
     borderRadius: 14,
     backgroundColor: "#DC2626",
     alignItems: "center",
@@ -212,6 +217,8 @@ const styles = StyleSheet.create({
     },
 
     elevation: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   endButtonPressed: {
